@@ -4,9 +4,10 @@ let sunLight, sunMesh;
 let compassGroup, gridGroup, stickGroup;
 let sunAzimuthDeg = 0;
 let sunAltitudeRad = 0;
-let currentLat = 40.7128;
-let currentLon = -74.0060;
+let currentLat = 30.588;
+let currentLon = -97.929;
 let initialCameraSet = false;
+let textureLoader;
 
 // Initialize 3D scene
 function init3DScene() {
@@ -56,6 +57,9 @@ function init3DScene() {
     // Create stick
     createStick();
 
+    // Create scene objects (trees, table)
+    createSceneObjects();
+
     // Create sun (will be positioned by updateSunPosition)
     createSun();
 
@@ -66,13 +70,21 @@ function init3DScene() {
     animate();
 }
 
-// Create green ground plane
+// Create ground with grass texture
 function createGround() {
     const groundGeometry = new THREE.PlaneGeometry(2000, 2000);
+    
+    // Load grass texture
+    textureLoader = new THREE.TextureLoader();
+    const grassTexture = textureLoader.load('https://threejs.org/examples/textures/terrain/grasslight-big.jpg');
+    grassTexture.wrapS = THREE.RepeatWrapping;
+    grassTexture.wrapT = THREE.RepeatWrapping;
+    grassTexture.repeat.set(100, 100); // Tile the texture across the ground
+    
     const groundMaterial = new THREE.MeshStandardMaterial({ 
-        color: 0x4a7c59,
+        map: grassTexture,
         roughness: 0.8,
-        metalness: 0.2
+        metalness: 0.1
     });
     const ground = new THREE.Mesh(groundGeometry, groundMaterial);
     ground.rotation.x = -Math.PI / 2;
@@ -260,6 +272,132 @@ function createStick() {
     scene.add(stickGroup);
 }
 
+// Create a tree at specified position
+function createTree(x, z) {
+    const treeGroup = new THREE.Group();
+    
+    // Trunk - brown cylinder
+    const trunkGeometry = new THREE.CylinderGeometry(0.15, 0.2, 2, 8);
+    const trunkMaterial = new THREE.MeshStandardMaterial({ color: 0x8B4513 });
+    const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
+    trunk.position.y = 1;
+    trunk.castShadow = true;
+    trunk.receiveShadow = true;
+    treeGroup.add(trunk);
+    
+    // Foliage - green cone layers for a pine tree look
+    const foliageMaterial = new THREE.MeshStandardMaterial({ color: 0x228B22 });
+    
+    const foliage1 = new THREE.Mesh(new THREE.ConeGeometry(1.5, 2, 8), foliageMaterial);
+    foliage1.position.y = 2.5;
+    foliage1.castShadow = true;
+    treeGroup.add(foliage1);
+    
+    const foliage2 = new THREE.Mesh(new THREE.ConeGeometry(1.2, 1.5, 8), foliageMaterial);
+    foliage2.position.y = 3.5;
+    foliage2.castShadow = true;
+    treeGroup.add(foliage2);
+    
+    const foliage3 = new THREE.Mesh(new THREE.ConeGeometry(0.8, 1, 8), foliageMaterial);
+    foliage3.position.y = 4.3;
+    foliage3.castShadow = true;
+    treeGroup.add(foliage3);
+    
+    treeGroup.position.set(x, 0, z);
+    scene.add(treeGroup);
+    return treeGroup;
+}
+
+// Create a picnic table at specified position
+function createTable(x, z, rotation = 0) {
+    const tableGroup = new THREE.Group();
+    const woodMaterial = new THREE.MeshStandardMaterial({ color: 0xDEB887, roughness: 0.9 });
+    
+    // Table top
+    const topGeometry = new THREE.BoxGeometry(1.5, 0.08, 0.8);
+    const tableTop = new THREE.Mesh(topGeometry, woodMaterial);
+    tableTop.position.y = 0.75;
+    tableTop.castShadow = true;
+    tableTop.receiveShadow = true;
+    tableGroup.add(tableTop);
+    
+    // Four legs
+    const legGeometry = new THREE.BoxGeometry(0.08, 0.75, 0.08);
+    const legPositions = [
+        [-0.6, 0.375, -0.3],
+        [0.6, 0.375, -0.3],
+        [-0.6, 0.375, 0.3],
+        [0.6, 0.375, 0.3]
+    ];
+    
+    legPositions.forEach(pos => {
+        const leg = new THREE.Mesh(legGeometry, woodMaterial);
+        leg.position.set(pos[0], pos[1], pos[2]);
+        leg.castShadow = true;
+        leg.receiveShadow = true;
+        tableGroup.add(leg);
+    });
+    
+    // Add cross braces for stability look
+    const braceGeometry = new THREE.BoxGeometry(1.3, 0.05, 0.05);
+    const brace1 = new THREE.Mesh(braceGeometry, woodMaterial);
+    brace1.position.set(0, 0.5, -0.3);
+    tableGroup.add(brace1);
+    
+    const brace2 = new THREE.Mesh(braceGeometry, woodMaterial);
+    brace2.position.set(0, 0.5, 0.3);
+    tableGroup.add(brace2);
+    
+    tableGroup.position.set(x, 0, z);
+    tableGroup.rotation.y = rotation;
+    scene.add(tableGroup);
+    return tableGroup;
+}
+
+// Create scene objects (trees, tables, etc.)
+function createSceneObjects() {
+    // Add trees in clumps, far from the center stick
+    
+    // Clump 1 - Northeast (3 trees)
+    createTree(25, -20);
+    createTree(27, -22);
+    createTree(24, -18);
+    
+    // Clump 2 - Northwest (3 trees)
+    createTree(-22, -25);
+    createTree(-24, -23);
+    createTree(-20, -27);
+    
+    // Clump 3 - Southeast (2 trees)
+    createTree(28, 18);
+    createTree(30, 20);
+    
+    // Clump 4 - Southwest (3 trees)
+    createTree(-25, 22);
+    createTree(-27, 24);
+    createTree(-23, 20);
+    
+    // Clump 5 - Far North (2 trees)
+    createTree(5, -35);
+    createTree(8, -33);
+    
+    // Clump 6 - Far South (2 trees)
+    createTree(-3, 32);
+    createTree(0, 35);
+    
+    // Clump 7 - Far East (3 trees)
+    createTree(38, -5);
+    createTree(40, -3);
+    createTree(36, -7);
+    
+    // Clump 8 - Far West (2 trees)
+    createTree(-35, 5);
+    createTree(-37, 3);
+    
+    // Add a table nearby (but not too close to stick)
+    createTable(6, 5, Math.PI / 6);
+}
+
 // Create sun mesh and light
 function createSun() {
     // Sun mesh
@@ -273,22 +411,27 @@ function createSun() {
     sunMesh.position.set(0, 500, -500); // Default position in sky
     scene.add(sunMesh);
 
-    // Directional light for sun
+    // Directional light for sun shadows
     sunLight = new THREE.DirectionalLight(0xffffff, 1.5);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
-    sunLight.shadow.camera.near = 0.5;
-    sunLight.shadow.camera.far = 500;
-    sunLight.shadow.camera.left = -100;
-    sunLight.shadow.camera.right = 100;
-    sunLight.shadow.camera.top = 100;
-    sunLight.shadow.camera.bottom = -100;
-    // Initialize light at default position
-    sunLight.position.set(0, 500, -500);
+    sunLight.shadow.mapSize.width = 4096;
+    sunLight.shadow.mapSize.height = 4096;
+    sunLight.shadow.camera.near = 1;
+    sunLight.shadow.camera.far = 200;
+    sunLight.shadow.camera.left = -50;
+    sunLight.shadow.camera.right = 50;
+    sunLight.shadow.camera.top = 50;
+    sunLight.shadow.camera.bottom = -50;
+    sunLight.shadow.bias = -0.0005; // Reduce shadow acne
+    // Initialize light at default position (closer than sun mesh for better shadows)
+    sunLight.position.set(0, 100, -100);
     sunLight.target.position.set(0, 0, 0);
-    sunLight.target.updateMatrixWorld();
+    scene.add(sunLight.target);
     scene.add(sunLight);
+    
+    // Add ambient light for softer shadows
+    const ambientLight = new THREE.AmbientLight(0x404040, 0.5);
+    scene.add(ambientLight);
 }
 
 // Update sun position based on altitude and navigation azimuth
@@ -337,13 +480,22 @@ function updateSunPosition(altitudeRad, navAzimuthRad) {
         return;
     }
     
-    // Position sun mesh
+    // Position sun mesh (far away for visual appearance)
     sunMesh.position.set(x, y, z);
     
-    // Position and orient light
-    sunLight.position.set(x, y, z);
+    // Position light closer for proper shadow rendering
+    // Use same direction but at a closer distance
+    const lightDistance = 100;
+    const lightX = lightDistance * Math.cos(altitudeRad) * Math.sin(navAzimuth);
+    const lightY = Math.max(lightDistance * Math.sin(altitudeRad), 10); // Keep light above ground
+    const lightZ = -lightDistance * Math.cos(altitudeRad) * Math.cos(navAzimuth);
+    
+    sunLight.position.set(lightX, lightY, lightZ);
     sunLight.target.position.set(0, 0, 0);
     sunLight.target.updateMatrixWorld();
+    
+    // Update shadow camera to follow the light
+    sunLight.shadow.camera.updateProjectionMatrix();
     
     // Update shadow plane position and rotation
     updateShadow(altitudeRad, navAzimuth);
