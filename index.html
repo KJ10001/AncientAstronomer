@@ -110,7 +110,31 @@
             </div>
             <div class="info-text" id="infoText"></div>
         </div>
+        
+        <div class="sundial-controls">
+            <h2>Sundial Controls</h2>
+            <div class="input-group">
+                <label for="gnomonAngle">Gnomon Angle:</label>
+                <input type="range" id="gnomonAngle" min="0" max="90" value="30">
+                <span id="gnomonAngleValue">30°</span>
+            </div>
+            <div class="input-group">
+                <label for="sundialRotation">Dial Rotation:</label>
+                <input type="range" id="sundialRotation" min="0" max="360" value="0">
+                <span id="sundialRotationValue">0°</span>
+            </div>
+            <button id="alignSundialBtn">Align to Latitude</button>
+        </div>
+        
+        <div class="view-controls">
+            <h2>View Controls</h2>
+            <button id="idModeBtn" class="toggle-btn">ID Mode: OFF</button>
+            <button id="meridianBtn" class="toggle-btn">Meridian: OFF</button>
+            <button id="visualPerceptionBtn" class="toggle-btn active">Visual Perception: ON</button>
+        </div>
     </div>
+    
+    <div id="celestialTooltip" class="celestial-tooltip"></div>
     
     <script src="script.js"></script>
     <script src="scene3d.js"></script>

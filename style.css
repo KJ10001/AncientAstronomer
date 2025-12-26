@@ -208,6 +208,126 @@ body {
     border-left: 3px solid #667eea;
 }
 
+.sundial-controls {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #dee2e6;
+}
+
+.sundial-controls h2 {
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 12px;
+}
+
+.sundial-controls .input-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.sundial-controls label {
+    flex: 0 0 100px;
+    font-size: 13px;
+}
+
+.sundial-controls input[type="range"] {
+    flex: 1;
+    height: 6px;
+    cursor: pointer;
+}
+
+.sundial-controls span {
+    flex: 0 0 40px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #667eea;
+}
+
+#alignSundialBtn {
+    width: 100%;
+    padding: 10px;
+    background: linear-gradient(135deg, #764ba2, #667eea);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s;
+}
+
+#alignSundialBtn:hover {
+    opacity: 0.9;
+}
+
+.view-controls {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #dee2e6;
+}
+
+.view-controls h2 {
+    font-size: 16px;
+    color: #333;
+    margin-bottom: 12px;
+}
+
+.toggle-btn {
+    width: 100%;
+    padding: 12px;
+    background: #6c757d;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.toggle-btn:hover {
+    background: #5a6268;
+}
+
+.toggle-btn.active {
+    background: linear-gradient(135deg, #28a745, #20c997);
+}
+
+.toggle-btn.active:hover {
+    background: linear-gradient(135deg, #218838, #1db988);
+}
+
+.view-controls .toggle-btn {
+    margin-bottom: 8px;
+}
+
+.view-controls .toggle-btn:last-child {
+    margin-bottom: 0;
+}
+
+.celestial-tooltip {
+    position: fixed;
+    padding: 8px 14px;
+    background: rgba(0, 0, 0, 0.85);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 6px;
+    pointer-events: none;
+    z-index: 1000;
+    display: none;
+    white-space: pre-line;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.2);
+    text-align: center;
+}
+
+.celestial-tooltip.visible {
+    display: block;
+}
+
 @media (max-width: 768px) {
     .controls-panel {
         max-width: calc(100vw - 40px);

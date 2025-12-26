@@ -156,29 +156,71 @@ function calculateSunPosition() {
             altitudeRad: altitudeRad,
             navAzimuthRad: navAzimuthRad, // Pass navigation azimuth (0 = North) directly
             latitude: latitude,
-            longitude: longitude
+            longitude: longitude,
+            date: date // Pass date for moon/star calculations
         }
     });
     window.dispatchEvent(event);
 }
 
 // Adjust time by hours
+// Animation state
+let isAnimating = false;
+let animationFrameId = null;
+
 function adjustTime(hours) {
+    // If already animating, cancel and complete immediately
+    if (isAnimating && animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        isAnimating = false;
+    }
+    
     const dateInput = document.getElementById('date');
     const timeInput = document.getElementById('time');
     
     const [year, month, day] = dateInput.value.split('-').map(Number);
     const [currentHours, currentMinutes] = timeInput.value.split(':').map(Number);
     
-    // Create a date object and add hours
-    const dateObj = new Date(year, month - 1, day, currentHours, currentMinutes);
-    dateObj.setHours(dateObj.getHours() + hours);
+    // Start and end times in milliseconds
+    const startDate = new Date(year, month - 1, day, currentHours, currentMinutes);
+    const endDate = new Date(startDate.getTime() + hours * 60 * 60 * 1000);
     
-    // Update the inputs
-    dateInput.value = `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
-    timeInput.value = `${String(dateObj.getHours()).padStart(2, '0')}:${String(dateObj.getMinutes()).padStart(2, '0')}`;
+    const startTime = startDate.getTime();
+    const endTime = endDate.getTime();
+    const duration = 1000; // 1 second animation
+    const animationStart = performance.now();
     
-    calculateSunPosition();
+    isAnimating = true;
+    
+    function animateStep(currentTime) {
+        const elapsed = currentTime - animationStart;
+        const progress = Math.min(elapsed / duration, 1);
+        
+        // Ease-in-out function for smoother animation
+        const easeProgress = progress < 0.5 
+            ? 2 * progress * progress 
+            : 1 - Math.pow(-2 * progress + 2, 2) / 2;
+        
+        // Interpolate between start and end time
+        const interpolatedTime = startTime + (endTime - startTime) * easeProgress;
+        const interpolatedDate = new Date(interpolatedTime);
+        
+        // Update the inputs
+        dateInput.value = `${interpolatedDate.getFullYear()}-${String(interpolatedDate.getMonth() + 1).padStart(2, '0')}-${String(interpolatedDate.getDate()).padStart(2, '0')}`;
+        timeInput.value = `${String(interpolatedDate.getHours()).padStart(2, '0')}:${String(interpolatedDate.getMinutes()).padStart(2, '0')}`;
+        
+        // Calculate sun position for this frame
+        calculateSunPosition();
+        
+        if (progress < 1) {
+            animationFrameId = requestAnimationFrame(animateStep);
+        } else {
+            isAnimating = false;
+            animationFrameId = null;
+        }
+    }
+    
+    animationFrameId = requestAnimationFrame(animateStep);
 }
 
 // Adjust date by days
@@ -236,6 +278,71 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log('3D scene ready, recalculating sun position');
         calculateSunPosition();
     });
+    
+    // Sundial controls
+    const gnomonAngleSlider = document.getElementById('gnomonAngle');
+    const gnomonAngleValue = document.getElementById('gnomonAngleValue');
+    const sundialRotationSlider = document.getElementById('sundialRotation');
+    const sundialRotationValue = document.getElementById('sundialRotationValue');
+    const alignSundialBtn = document.getElementById('alignSundialBtn');
+    
+    gnomonAngleSlider.addEventListener('input', function() {
+        const angle = parseInt(this.value);
+        gnomonAngleValue.textContent = angle + '°';
+        if (typeof updateSundialGnomonAngle === 'function') {
+            updateSundialGnomonAngle(angle);
+        }
+    });
+    
+    sundialRotationSlider.addEventListener('input', function() {
+        const rotation = parseInt(this.value);
+        sundialRotationValue.textContent = rotation + '°';
+        if (typeof updateSundialRotation === 'function') {
+            updateSundialRotation(rotation);
+        }
+    });
+    
+    alignSundialBtn.addEventListener('click', function() {
+        // Set gnomon angle to match current latitude (for accurate sundial)
+        const latitude = parseFloat(document.getElementById('latitude').value);
+        if (!isNaN(latitude) && latitude >= 0 && latitude <= 90) {
+            gnomonAngleSlider.value = Math.round(latitude);
+            gnomonAngleValue.textContent = Math.round(latitude) + '°';
+            if (typeof updateSundialGnomonAngle === 'function') {
+                updateSundialGnomonAngle(Math.round(latitude));
+            }
+        }
+    });
+    
+    // ID Mode toggle button
+    const idModeBtn = document.getElementById('idModeBtn');
+    if (idModeBtn) {
+        idModeBtn.addEventListener('click', function() {
+            if (typeof toggleIdMode === 'function') {
+                toggleIdMode();
+            }
+        });
+    }
+    
+    // Meridian toggle button
+    const meridianBtn = document.getElementById('meridianBtn');
+    if (meridianBtn) {
+        meridianBtn.addEventListener('click', function() {
+            if (typeof toggleMeridian === 'function') {
+                toggleMeridian();
+            }
+        });
+    }
+    
+    // Visual Perception toggle button
+    const visualPerceptionBtn = document.getElementById('visualPerceptionBtn');
+    if (visualPerceptionBtn) {
+        visualPerceptionBtn.addEventListener('click', function() {
+            if (typeof toggleVisualPerception === 'function') {
+                toggleVisualPerception();
+            }
+        });
+    }
     
     // Initial calculation
     calculateSunPosition();
