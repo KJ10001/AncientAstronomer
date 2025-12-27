@@ -13,131 +13,142 @@
     <div id="canvas-container"></div>
     
     <div class="controls-panel">
-        <div class="input-section">
-            <h1>AncientAstronomer</h1>
-            
-            <div class="input-group">
-                <label for="date">Date:</label>
-                <input type="date" id="date" value="">
-                <div class="button-row">
-                    <button type="button" class="adjust-btn" id="dayMinus">-1 Day</button>
-                    <button type="button" class="adjust-btn" id="dayPlus">+1 Day</button>
-                    <button type="button" class="adjust-btn" id="weekPlus">+1 Week</button>
-                    <button type="button" class="adjust-btn" id="monthPlus">+1 Month</button>
+        <h1 class="app-title">AncientAstronomer</h1>
+        
+        <!-- Sun Position Section -->
+        <div class="section">
+            <button class="section-header" onclick="toggleSection('sunSection')">
+                <span>Sun Position</span>
+                <span class="toggle-icon" id="sunSection-icon">−</span>
+            </button>
+            <div class="section-content" id="sunSection">
+                <div class="input-row">
+                    <label>Date:</label>
+                    <input type="date" id="date" value="">
+                </div>
+                <div class="btn-row">
+                    <button class="sm-btn" id="dayMinus">-1D</button>
+                    <button class="sm-btn" id="dayPlus">+1D</button>
+                    <button class="sm-btn" id="weekPlus">+1W</button>
+                    <button class="sm-btn" id="monthPlus">+1M</button>
+                </div>
+                
+                <div class="input-row">
+                    <label>Time:</label>
+                    <input type="time" id="time" value="">
+                </div>
+                <div class="btn-row">
+                    <button class="sm-btn" id="hourMinus">-1H</button>
+                    <button class="sm-btn" id="hourPlus">+1H</button>
+                </div>
+                
+                <div class="input-row">
+                    <label>TZ:</label>
+                    <select id="timezone">
+                        <option value="-12">UTC-12</option>
+                        <option value="-11">UTC-11</option>
+                        <option value="-10">UTC-10</option>
+                        <option value="-9">UTC-9</option>
+                        <option value="-8">UTC-8</option>
+                        <option value="-7">UTC-7</option>
+                        <option value="-6">UTC-6</option>
+                        <option value="-5">UTC-5</option>
+                        <option value="-4">UTC-4</option>
+                        <option value="-3">UTC-3</option>
+                        <option value="-2">UTC-2</option>
+                        <option value="-1">UTC-1</option>
+                        <option value="0" selected>UTC+0</option>
+                        <option value="1">UTC+1</option>
+                        <option value="2">UTC+2</option>
+                        <option value="3">UTC+3</option>
+                        <option value="4">UTC+4</option>
+                        <option value="5">UTC+5</option>
+                        <option value="6">UTC+6</option>
+                        <option value="7">UTC+7</option>
+                        <option value="8">UTC+8</option>
+                        <option value="9">UTC+9</option>
+                        <option value="10">UTC+10</option>
+                        <option value="11">UTC+11</option>
+                        <option value="12">UTC+12</option>
+                    </select>
+                </div>
+                
+                <div class="input-row">
+                    <label>Lat:</label>
+                    <input type="number" id="latitude" step="0.0001" value="30.588">
+                </div>
+                
+                <div class="input-row">
+                    <label>Lon:</label>
+                    <input type="number" id="longitude" step="0.0001" value="-97.929">
+                </div>
+                
+                <button id="calculateBtn" class="primary-btn">Calculate</button>
+                
+                <div class="results-compact">
+                    <div class="result-row">
+                        <span class="lbl">Alt:</span>
+                        <span class="val" id="altitudeDeg">--</span>°
+                        <span class="sub">(<span id="altitudeRad">--</span> rad)</span>
+                    </div>
+                    <div class="result-row">
+                        <span class="lbl">Az:</span>
+                        <span class="val" id="azimuthDeg">--</span>°
+                        <span class="sub">(<span id="azimuthRad">--</span> rad)</span>
+                    </div>
+                    <div class="info-text" id="infoText"></div>
                 </div>
             </div>
-            
-            <div class="input-group">
-                <label for="time">Time:</label>
-                <input type="time" id="time" value="">
-                <div class="button-row">
-                    <button type="button" class="adjust-btn" id="hourMinus">-1 Hour</button>
-                    <button type="button" class="adjust-btn" id="hourPlus">+1 Hour</button>
-                </div>
-            </div>
-            
-            <div class="input-group">
-                <label for="timezone">Timezone:</label>
-                <select id="timezone">
-                    <option value="-12">UTC-12</option>
-                    <option value="-11">UTC-11</option>
-                    <option value="-10">UTC-10</option>
-                    <option value="-9">UTC-9</option>
-                    <option value="-8">UTC-8</option>
-                    <option value="-7">UTC-7</option>
-                    <option value="-6">UTC-6</option>
-                    <option value="-5">UTC-5</option>
-                    <option value="-4">UTC-4</option>
-                    <option value="-3">UTC-3</option>
-                    <option value="-2">UTC-2</option>
-                    <option value="-1">UTC-1</option>
-                    <option value="0" selected>UTC+0</option>
-                    <option value="1">UTC+1</option>
-                    <option value="2">UTC+2</option>
-                    <option value="3">UTC+3</option>
-                    <option value="4">UTC+4</option>
-                    <option value="5">UTC+5</option>
-                    <option value="6">UTC+6</option>
-                    <option value="7">UTC+7</option>
-                    <option value="8">UTC+8</option>
-                    <option value="9">UTC+9</option>
-                    <option value="10">UTC+10</option>
-                    <option value="11">UTC+11</option>
-                    <option value="12">UTC+12</option>
-                </select>
-            </div>
-            
-            <div class="input-group">
-                <label for="latitude">Latitude:</label>
-                <input type="number" id="latitude" step="0.0001" placeholder="e.g., 30.588" value="30.588">
-            </div>
-            
-            <div class="input-group">
-                <label for="longitude">Longitude:</label>
-                <input type="number" id="longitude" step="0.0001" placeholder="e.g., -97.929" value="-97.929">
-            </div>
-            
-            <button id="calculateBtn">Calculate Sun Position</button>
         </div>
         
-        <div class="results">
-            <h2>Sun Position</h2>
-            <div class="result-item">
-                <span class="label">Altitude:</span>
-                <div class="value-group">
-                    <div class="value-row">
-                        <span class="value" id="altitudeRad">--</span>
-                        <span class="unit">radians</span>
-                    </div>
-                    <div class="value-row">
-                        <span class="value" id="altitudeDeg">--</span>
-                        <span class="unit">degrees</span>
-                    </div>
+        <!-- Sundial Section -->
+        <div class="section">
+            <button class="section-header" onclick="toggleSection('sundialSection')">
+                <span>Sundial</span>
+                <span class="toggle-icon" id="sundialSection-icon">+</span>
+            </button>
+            <div class="section-content collapsed" id="sundialSection">
+                <div class="slider-row">
+                    <label>Gnomon:</label>
+                    <input type="range" id="gnomonAngle" min="0" max="90" value="30">
+                    <span id="gnomonAngleValue">30°</span>
                 </div>
-            </div>
-            <div class="result-item">
-                <span class="label">Azimuth:</span>
-                <div class="value-group">
-                    <div class="value-row">
-                        <span class="value" id="azimuthRad">--</span>
-                        <span class="unit">radians</span>
-                    </div>
-                    <div class="value-row">
-                        <span class="value" id="azimuthDeg">--</span>
-                        <span class="unit">degrees</span>
-                    </div>
+                <div class="slider-row">
+                    <label>Rotation:</label>
+                    <input type="range" id="sundialRotation" min="0" max="360" value="0">
+                    <span id="sundialRotationValue">0°</span>
                 </div>
+                <button id="alignSundialBtn" class="secondary-btn">Align to Latitude</button>
             </div>
-            <div class="info-text" id="infoText"></div>
         </div>
         
-        <div class="sundial-controls">
-            <h2>Sundial Controls</h2>
-            <div class="input-group">
-                <label for="gnomonAngle">Gnomon Angle:</label>
-                <input type="range" id="gnomonAngle" min="0" max="90" value="30">
-                <span id="gnomonAngleValue">30°</span>
+        <!-- View Controls Section -->
+        <div class="section">
+            <button class="section-header" onclick="toggleSection('viewSection')">
+                <span>View</span>
+                <span class="toggle-icon" id="viewSection-icon">+</span>
+            </button>
+            <div class="section-content collapsed" id="viewSection">
+                <div class="toggle-row">
+                    <button id="idModeBtn" class="toggle-btn-sm">ID Mode: OFF</button>
+                    <button id="meridianBtn" class="toggle-btn-sm">Meridian: OFF</button>
+                </div>
+                <button id="visualPerceptionBtn" class="toggle-btn-sm active full-width">Visual Perception: ON</button>
             </div>
-            <div class="input-group">
-                <label for="sundialRotation">Dial Rotation:</label>
-                <input type="range" id="sundialRotation" min="0" max="360" value="0">
-                <span id="sundialRotationValue">0°</span>
-            </div>
-            <button id="alignSundialBtn">Align to Latitude</button>
-        </div>
-        
-        <div class="view-controls">
-            <h2>View Controls</h2>
-            <button id="idModeBtn" class="toggle-btn">ID Mode: OFF</button>
-            <button id="meridianBtn" class="toggle-btn">Meridian: OFF</button>
-            <button id="visualPerceptionBtn" class="toggle-btn active">Visual Perception: ON</button>
         </div>
     </div>
     
     <div id="celestialTooltip" class="celestial-tooltip"></div>
     
+    <script>
+        function toggleSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            const icon = document.getElementById(sectionId + '-icon');
+            section.classList.toggle('collapsed');
+            icon.textContent = section.classList.contains('collapsed') ? '+' : '−';
+        }
+    </script>
     <script src="script.js"></script>
     <script src="scene3d.js"></script>
 </body>
 </html>
-
