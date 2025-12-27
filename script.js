@@ -150,6 +150,9 @@ function calculateSunPosition() {
         infoText.style.color = '#27ae60';
     }
     
+    // Get moon illumination data
+    const moonIllumination = SunCalc.getMoonIllumination(date);
+    
     // Dispatch event to update 3D scene (pass navigation azimuth directly)
     const event = new CustomEvent('sunPositionUpdated', {
         detail: {
@@ -157,7 +160,9 @@ function calculateSunPosition() {
             navAzimuthRad: navAzimuthRad, // Pass navigation azimuth (0 = North) directly
             latitude: latitude,
             longitude: longitude,
-            date: date // Pass date for moon/star calculations
+            date: date, // Pass date for moon/star calculations
+            moonPhase: moonIllumination.phase, // 0=new, 0.25=first quarter, 0.5=full, 0.75=last quarter
+            moonFraction: moonIllumination.fraction // illuminated fraction 0-1
         }
     });
     window.dispatchEvent(event);

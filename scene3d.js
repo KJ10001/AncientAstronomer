@@ -677,12 +677,31 @@ function onMouseMove(event) {
         if (azimuthRad < 0) azimuthRad += 2 * Math.PI;
         const azimuthDeg = azimuthRad * (180 / Math.PI);
         
-        const displayName = `${closestObject.name}\nAlt: ${altitudeDeg.toFixed(1)}°  Az: ${azimuthDeg.toFixed(1)}°`;
+        let displayName = `${closestObject.name}\nAlt: ${altitudeDeg.toFixed(1)}°  Az: ${azimuthDeg.toFixed(1)}°`;
+        
+        // Add moon phase info
+        if (closestObject.type === 'moon') {
+            const phaseName = getMoonPhaseName(currentMoonPhase);
+            const illumination = Math.round(currentMoonFraction * 100);
+            displayName += `\n${phaseName} (${illumination}% illuminated)`;
+        }
         
         showTooltip(displayName, event.clientX, event.clientY);
     } else {
         hideTooltip();
     }
+}
+
+// Get moon phase name from phase value
+function getMoonPhaseName(phase) {
+    if (phase < 0.03 || phase > 0.97) return 'New Moon';
+    if (phase < 0.22) return 'Waxing Crescent';
+    if (phase < 0.28) return 'First Quarter';
+    if (phase < 0.47) return 'Waxing Gibbous';
+    if (phase < 0.53) return 'Full Moon';
+    if (phase < 0.72) return 'Waning Gibbous';
+    if (phase < 0.78) return 'Last Quarter';
+    return 'Waning Crescent';
 }
 
 // Show tooltip at position
@@ -1426,6 +1445,10 @@ function createSun() {
 }
 
 // Create moon
+// Store current moon phase for rendering
+let currentMoonPhase = 0.5;
+let currentMoonFraction = 1;
+
 function createMoon() {
     // Moon sized for correct angular diameter
     // Angular size: 0.518 degrees (similar to sun), distance: 800 units
@@ -1435,12 +1458,103 @@ function createMoon() {
     const baseRadius = moonDistance * Math.tan(moonAngularSize / 2); // ≈ 3.62
     const moonRadius = baseRadius * (visualPerceptionEnabled ? SUN_MOON_MULTIPLIER : 1);
     const moonGeometry = new THREE.SphereGeometry(moonRadius, 32, 32);
+    
+    // Create moon texture with phase
+    const moonTexture = createMoonPhaseTexture(currentMoonPhase);
     const moonMaterial = new THREE.MeshBasicMaterial({ 
-        color: 0xffffee
+        map: moonTexture,
+        transparent: true
     });
     moonMesh = new THREE.Mesh(moonGeometry, moonMaterial);
     moonMesh.visible = false; // Hidden during day
     scene.add(moonMesh);
+}
+
+// Create a texture showing the moon phase
+function createMoonPhaseTexture(phase) {
+    const canvas = document.createElement('canvas');
+    const size = 128;
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    
+    const centerX = size / 2;
+    const centerY = size / 2;
+    const radius = size / 2 - 2;
+    
+    // Draw the full moon (light side)
+    ctx.fillStyle = '#ffffee';
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Add some subtle crater details
+    ctx.fillStyle = 'rgba(200, 200, 190, 0.3)';
+    ctx.beginPath();
+    ctx.arc(centerX - radius * 0.3, centerY - radius * 0.2, radius * 0.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(centerX + radius * 0.2, centerY + radius * 0.3, radius * 0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(centerX + radius * 0.4, centerY - radius * 0.1, radius * 0.08, 0, Math.PI * 2);
+    ctx.fill();
+    
+    // Draw the shadow based on phase
+    // Phase: 0 = new moon (all dark), 0.5 = full moon (all lit)
+    // 0-0.5: waxing (shadow on left, shrinking)
+    // 0.5-1: waning (shadow on right, growing)
+    
+    ctx.fillStyle = '#111115';
+    
+    if (phase < 0.5) {
+        // Waxing: shadow on the left side
+        // At phase 0: full shadow, at phase 0.5: no shadow
+        const shadowPhase = 1 - (phase * 2); // 1 at new moon, 0 at full moon
+        
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius, Math.PI * 0.5, Math.PI * 1.5); // Left semicircle
+        
+        if (shadowPhase < 1) {
+            // Draw ellipse to create crescent effect
+            const ellipseWidth = radius * (1 - shadowPhase * 2);
+            ctx.ellipse(centerX, centerY, Math.abs(ellipseWidth), radius, 0, Math.PI * 1.5, Math.PI * 0.5, shadowPhase > 0.5);
+        }
+        ctx.fill();
+    } else {
+        // Waning: shadow on the right side  
+        // At phase 0.5: no shadow, at phase 1: full shadow
+        const shadowPhase = (phase - 0.5) * 2; // 0 at full moon, 1 at new moon
+        
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius, -Math.PI * 0.5, Math.PI * 0.5); // Right semicircle
+        
+        if (shadowPhase < 1) {
+            // Draw ellipse to create crescent effect
+            const ellipseWidth = radius * (1 - shadowPhase * 2);
+            ctx.ellipse(centerX, centerY, Math.abs(ellipseWidth), radius, 0, Math.PI * 0.5, -Math.PI * 0.5, shadowPhase > 0.5);
+        }
+        ctx.fill();
+    }
+    
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.needsUpdate = true;
+    return texture;
+}
+
+// Update moon phase texture
+function updateMoonPhase(phase, fraction) {
+    currentMoonPhase = phase;
+    currentMoonFraction = fraction;
+    
+    if (moonMesh && moonMesh.material) {
+        const newTexture = createMoonPhaseTexture(phase);
+        if (moonMesh.material.map) {
+            moonMesh.material.map.dispose();
+        }
+        moonMesh.material.map = newTexture;
+        moonMesh.material.needsUpdate = true;
+    }
 }
 
 // Create a glow sprite for a star
@@ -2039,7 +2153,7 @@ function updateCameraPosition() {
 document.addEventListener('DOMContentLoaded', function() {
     // Listen for sun position updates from main script (register immediately)
     window.addEventListener('sunPositionUpdated', function(event) {
-        const { altitudeRad, navAzimuthRad, latitude, longitude, date } = event.detail;
+        const { altitudeRad, navAzimuthRad, latitude, longitude, date, moonPhase, moonFraction } = event.detail;
         // Only update if scene is initialized
         if (scene && sunMesh && sunLight) {
             // Store current values for celestial calculations
@@ -2049,6 +2163,11 @@ document.addEventListener('DOMContentLoaded', function() {
             
             updateSunPosition(altitudeRad, navAzimuthRad);
             updateGridLabels(latitude, longitude);
+            
+            // Update moon phase if data is available
+            if (moonPhase !== undefined && moonFraction !== undefined) {
+                updateMoonPhase(moonPhase, moonFraction);
+            }
         }
     });
     
