@@ -6,8 +6,10 @@ let sundialGroup, sundialGnomon;
 let celestialGroup; // Group for stars and planets
 let sunAzimuthDeg = 0;
 let sunAltitudeRad = 0;
-let currentLat = 30.588;
-let currentLon = -97.929;
+let currentLat = FROMBORK_LAT;
+let currentLon = FROMBORK_LON;
+let surveyMarksVisible = false;
+let lastNavAzimuth = 0;
 let currentDate = new Date();
 let initialCameraSet = false;
 let textureLoader;
@@ -413,7 +415,7 @@ function generateFaintStars(count) {
 let planetMeshes = {};
 
 // Sundial settings
-let sundialGnomonAngle = 30; // Default angle in degrees (should match latitude for accuracy)
+let sundialGnomonAngle = 54; // Frombork latitude; a horizontal gnomon is wrong this far north
 let sundialRotation = 0; // Rotation of the sundial base in degrees
 
 // ID Mode for identifying celestial objects
@@ -485,6 +487,14 @@ function init3DScene() {
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    if (THREE.sRGBEncoding !== undefined) {
+        renderer.outputEncoding = THREE.sRGBEncoding;
+    }
+    if (THREE.ACESFilmicToneMapping !== undefined) {
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.05;
+    }
     container.appendChild(renderer.domElement);
 
     // OrbitControls for mouse interaction - centered on camera position
@@ -495,16 +505,26 @@ function init3DScene() {
         controls.minDistance = 0.1; // Very small to rotate around camera
         controls.maxDistance = 0.1; // Lock distance so we rotate in place
         controls.enableZoom = false; // Disable zoom since we're rotating in place
-        // Set target slightly in front of camera
-        const forward = new THREE.Vector3(0, 0, -1);
-        forward.applyQuaternion(camera.quaternion);
+        const forward = new THREE.Vector3();
+        camera.getWorldDirection(forward);
         controls.target.copy(camera.position).add(forward.multiplyScalar(0.1));
     } else {
         console.warn('OrbitControls not loaded. Mouse controls disabled.');
     }
 
-    // Create ground
+    // Metric yard, house, lagoon, and cathedral hill
     createGround();
+
+    // Eye height in the south of the yard, looking north toward the cathedral
+    camera.position.set(2.2, 1.65, 6.4);
+    camera.lookAt(16, 8, -50);
+    initialCameraSet = true;
+    if (controls) {
+        const lookDir = new THREE.Vector3();
+        camera.getWorldDirection(lookDir);
+        controls.target.copy(camera.position).add(lookDir.multiplyScalar(0.1));
+        controls.update();
+    }
 
     // Create compass
     createCompass();
@@ -524,6 +544,8 @@ function init3DScene() {
     // Create moon and celestial objects
     createMoon();
     createCelestialObjects();
+    // Fog is for the lagoon. The sky bodies stay sharp.
+    [sunMesh, moonMesh, celestialGroup].forEach(disableFog);
 
     // Handle window resize
     window.addEventListener('resize', onWindowResize);
@@ -720,6 +742,23 @@ function hideTooltip() {
 }
 
 // Toggle ID mode
+function toggleSurveyMarks() {
+    surveyMarksVisible = !surveyMarksVisible;
+    if (compassGroup) compassGroup.visible = surveyMarksVisible;
+    if (gridGroup) gridGroup.visible = surveyMarksVisible;
+    if (surveyMarksVisible) {
+        updateSunAzimuthLabel(lastNavAzimuth);
+    } else {
+        const label = scene && scene.getObjectByName('sunAzimuthLabel');
+        if (label) scene.remove(label);
+    }
+    const btn = document.getElementById('surveyMarksBtn');
+    if (btn) {
+        btn.textContent = surveyMarksVisible ? 'Survey marks: ON' : 'Survey marks: OFF';
+        btn.classList.toggle('active', surveyMarksVisible);
+    }
+}
+
 function toggleIdMode() {
     idModeEnabled = !idModeEnabled;
     const btn = document.getElementById('idModeBtn');
@@ -968,25 +1007,19 @@ function updateCelestialSizes() {
 
 // Create ground with grass texture
 function createGround() {
-    const groundGeometry = new THREE.PlaneGeometry(2000, 2000);
-    
-    // Load grass texture
-    textureLoader = new THREE.TextureLoader();
-    const grassTexture = textureLoader.load('https://threejs.org/examples/textures/terrain/grasslight-big.jpg');
-    grassTexture.wrapS = THREE.RepeatWrapping;
-    grassTexture.wrapT = THREE.RepeatWrapping;
-    grassTexture.repeat.set(100, 100); // Tile the texture across the ground
-    
-    const groundMaterial = new THREE.MeshStandardMaterial({ 
-        map: grassTexture,
-        roughness: 0.8,
-        metalness: 0.1
+    createFromborkWorld(scene);
+}
+
+function disableFog(object) {
+    if (!object) return;
+    object.traverse(function(child) {
+        const materials = child.material
+            ? (Array.isArray(child.material) ? child.material : [child.material])
+            : [];
+        materials.forEach(function(material) {
+            material.fog = false;
+        });
     });
-    const ground = new THREE.Mesh(groundGeometry, groundMaterial);
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = 0;
-    ground.receiveShadow = true;
-    scene.add(ground);
 }
 
 // Create compass with 8 directions
@@ -1046,6 +1079,7 @@ function createCompass() {
     });
 
     compassGroup.position.y = 0.02;
+    compassGroup.visible = surveyMarksVisible;
     scene.add(compassGroup);
 }
 
@@ -1131,6 +1165,7 @@ function createGrid() {
         gridGroup.add(sprite);
     }
 
+    gridGroup.visible = surveyMarksVisible;
     scene.add(gridGroup);
 }
 
@@ -1327,8 +1362,8 @@ function createSundial() {
     sundialGroup.add(gnomonGroup);
     gnomonGroup.name = 'gnomonGroup';
     
-    // Position sundial on west side of compass circle (West = -X)
-    sundialGroup.position.set(-8, 0, 0);
+    // East side of the measuring yard, clear of the post at the origin
+    sundialGroup.position.set(6.2, 0, -2.4);
     sundialGroup.rotation.y = sundialRotation * (Math.PI / 180);
     
     scene.add(sundialGroup);
@@ -1356,48 +1391,8 @@ function updateSundialRotation(rotationDeg) {
 
 // Create scene objects (trees, tables, etc.)
 function createSceneObjects() {
-    // Add trees in clumps, far from the center stick
-    
-    // Clump 1 - Northeast (3 trees)
-    createTree(25, -20);
-    createTree(27, -22);
-    createTree(24, -18);
-    
-    // Clump 2 - Northwest (3 trees)
-    createTree(-22, -25);
-    createTree(-24, -23);
-    createTree(-20, -27);
-    
-    // Clump 3 - Southeast (2 trees)
-    createTree(28, 18);
-    createTree(30, 20);
-    
-    // Clump 4 - Southwest (3 trees)
-    createTree(-25, 22);
-    createTree(-27, 24);
-    createTree(-23, 20);
-    
-    // Clump 5 - Far North (2 trees)
-    createTree(5, -35);
-    createTree(8, -33);
-    
-    // Clump 6 - Far South (2 trees)
-    createTree(-3, 32);
-    createTree(0, 35);
-    
-    // Clump 7 - Far East (3 trees)
-    createTree(38, -5);
-    createTree(40, -3);
-    createTree(36, -7);
-    
-    // Clump 8 - Far West (2 trees)
-    createTree(-35, 5);
-    createTree(-37, 3);
-    
-    // Add a table nearby (but not too close to stick)
-    createTable(6, 5, Math.PI / 6);
-    
-    // Add sundial on the west side
+    // Trees, the house, and the yard are built in world.js.
+    // The sundial stays here because its angle is driven by the panel.
     createSundial();
 }
 
@@ -1413,7 +1408,8 @@ function createSun() {
     const sunGeometry = new THREE.SphereGeometry(sunRadius, 32, 32);
     const sunMaterial = new THREE.MeshBasicMaterial({ 
         color: 0xffff00,
-        emissive: 0xffff00
+        emissive: 0xffff00,
+        fog: false
     });
     sunMesh = new THREE.Mesh(sunGeometry, sunMaterial);
     // Initialize sun at a default position (will be updated by updateSunPosition)
@@ -1425,13 +1421,16 @@ function createSun() {
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 4096;
     sunLight.shadow.mapSize.height = 4096;
-    sunLight.shadow.camera.near = 1;
-    sunLight.shadow.camera.far = 200;
-    sunLight.shadow.camera.left = -50;
-    sunLight.shadow.camera.right = 50;
-    sunLight.shadow.camera.top = 50;
-    sunLight.shadow.camera.bottom = -50;
-    sunLight.shadow.bias = -0.0005; // Reduce shadow acne
+    sunLight.shadow.camera.near = 0.5;
+    sunLight.shadow.camera.far = 400;
+    sunLight.shadow.camera.left = -70;
+    sunLight.shadow.camera.right = 70;
+    sunLight.shadow.camera.top = 70;
+    sunLight.shadow.camera.bottom = -70;
+    sunLight.shadow.bias = -0.0004;
+    if ('normalBias' in sunLight.shadow) {
+        sunLight.shadow.normalBias = 0.02;
+    }
     // Initialize light at default position (closer than sun mesh for better shadows)
     sunLight.position.set(0, 100, -100);
     sunLight.target.position.set(0, 0, 0);
@@ -1439,7 +1438,7 @@ function createSun() {
     scene.add(sunLight);
     
     // Add ambient light for softer shadows
-    const ambientLight = new THREE.AmbientLight(0x404040, 0.5);
+    const ambientLight = new THREE.AmbientLight(0x404040, 0.22);
     ambientLight.name = 'ambientLight';
     scene.add(ambientLight);
 }
@@ -1463,7 +1462,8 @@ function createMoon() {
     const moonTexture = createMoonPhaseTexture(currentMoonPhase);
     const moonMaterial = new THREE.MeshBasicMaterial({ 
         map: moonTexture,
-        transparent: true
+        transparent: true,
+        fog: false
     });
     moonMesh = new THREE.Mesh(moonGeometry, moonMaterial);
     moonMesh.visible = false; // Hidden during day
@@ -1615,7 +1615,8 @@ function createCelestialObjects() {
         const pointSize = baseSize * (visualPerceptionEnabled ? STAR_MULTIPLIER : 1);
         const starGeometry = new THREE.SphereGeometry(pointSize, 8, 8);
         const starMaterial = new THREE.MeshBasicMaterial({ 
-            color: 0xffffff
+            color: 0xffffff,
+            fog: false
         });
         const starPoint = new THREE.Mesh(starGeometry, starMaterial);
         starPoint.userData = { isStarCore: true };
@@ -1642,7 +1643,7 @@ function createCelestialObjects() {
     planets.forEach(planet => {
         const planetSize = planet.size * (visualPerceptionEnabled ? PLANET_MULTIPLIER : 1);
         const planetGeometry = new THREE.SphereGeometry(planetSize, 16, 16);
-        const planetMaterial = new THREE.MeshBasicMaterial({ color: planet.color });
+        const planetMaterial = new THREE.MeshBasicMaterial({ color: planet.color, fog: false });
         const planetMesh = new THREE.Mesh(planetGeometry, planetMaterial);
         planetMesh.name = planet.name;
         planetMesh.userData = { type: 'planet' };
@@ -1750,6 +1751,31 @@ function updateSkyColor(sunAltitude) {
     }
     
     scene.background = skyColor;
+
+    if (scene.fog) {
+        scene.fog.color.copy(skyColor).lerp(new THREE.Color(0x9aa6ab), altDeg > 0 ? 0.4 : 0.15);
+    }
+
+    const hemi = scene.getObjectByName('hemisphereLight');
+    if (hemi) {
+        hemi.color.copy(skyColor);
+        hemi.intensity = altDeg > 0 ? 0.42 : 0.06;
+    }
+
+    if (sunLight) {
+        const warm = new THREE.Color(0xfff1d6);
+        const low = new THREE.Color(0xff7a3c);
+        if (altDeg >= 8) {
+            sunLight.color.copy(warm);
+            sunLight.intensity = 1.2;
+        } else if (altDeg > 0) {
+            sunLight.color.copy(low).lerp(warm, altDeg / 8);
+            sunLight.intensity = 0.7 + 0.5 * (altDeg / 8);
+        } else {
+            sunLight.color.set(0x223044);
+            sunLight.intensity = 0.02;
+        }
+    }
     
     // Show/hide celestial objects based on sun altitude
     const isNight = altDeg < -6;
@@ -1759,7 +1785,7 @@ function updateSkyColor(sunAltitude) {
     // Adjust ambient light for night
     const ambientLight = scene.getObjectByName('ambientLight');
     if (ambientLight) {
-        ambientLight.intensity = isNight ? 0.1 : 0.5;
+        ambientLight.intensity = isNight ? 0.05 : 0.22;
     }
 }
 
@@ -1884,6 +1910,7 @@ function updateSunPosition(altitudeRad, navAzimuthRad) {
     if (navAzimuth < 0) navAzimuth += 2 * Math.PI;
     
     sunAzimuthDeg = navAzimuth * (180 / Math.PI);
+    lastNavAzimuth = navAzimuth;
     
     // Calculate sun position
     // Coordinate system: North = -Z, East = +X, Up = +Y
@@ -2035,6 +2062,8 @@ function updateSunAzimuthLabel(navAzimuth) {
     if (existingLabel) {
         scene.remove(existingLabel);
     }
+
+    if (!surveyMarksVisible) return;
     
     // Create label
     const labelDistance = 30;

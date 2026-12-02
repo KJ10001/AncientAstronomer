@@ -10,25 +10,17 @@ function getUserTimezoneOffset() {
 
 // Initialize with current date and time
 function initializeDateTime() {
-    const now = new Date();
     const dateInput = document.getElementById('date');
     const timeInput = document.getElementById('time');
     const timezoneSelect = document.getElementById('timezone');
-    
-    // Set date (YYYY-MM-DD format)
-    const year = now.getFullYear();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    dateInput.value = `${year}-${month}-${day}`;
-    
-    // Set time (HH:MM format)
-    const hours = String(now.getHours()).padStart(2, '0');
-    const minutes = String(now.getMinutes()).padStart(2, '0');
-    timeInput.value = `${hours}:${minutes}`;
-    
-    // Set timezone to user's current timezone
-    const userTimezone = getUserTimezoneOffset();
-    timezoneSelect.value = userTimezone.toString();
+
+    // A June afternoon at Frombork, so the yard is lit the first time it opens.
+    // Copernicus was a canon there. The date and time can still be changed.
+    dateInput.value = '1512-06-21';
+    timeInput.value = '14:00';
+    timezoneSelect.value = '1';
+    document.getElementById('latitude').value = '54.3578';
+    document.getElementById('longitude').value = '19.6806';
 }
 
 // Convert local time to UTC based on timezone offset
@@ -339,6 +331,15 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
+    const surveyMarksBtn = document.getElementById('surveyMarksBtn');
+    if (surveyMarksBtn) {
+        surveyMarksBtn.addEventListener('click', function() {
+            if (typeof toggleSurveyMarks === 'function') {
+                toggleSurveyMarks();
+            }
+        });
+    }
+
     // Visual Perception toggle button
     const visualPerceptionBtn = document.getElementById('visualPerceptionBtn');
     if (visualPerceptionBtn) {

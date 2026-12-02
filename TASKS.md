@@ -21,6 +21,24 @@ These exist in the current scene (`index.html`, `script.js`, `scene3d.js`). Late
 - [x] ID mode, meridian arc, and visual-perception size toggle
 - [x] Orbit camera plus keyboard movement
 
+## World approach
+
+Decided before building the walkable world. The place is Copernicus’s canonry at Frombork: brick Gothic cathedral hill, a small house, a walled yard, and the Vistula lagoon. Quiet and scholarly. A fantasy castle town fights the game.
+
+The playable ground stays real-time meshes in meters. Posts, strings, buildings, and terrain have to cast and receive a moving sun shadow, and the player has to edit them. A Gaussian-splat world (World Labs Marble, rendered in Three.js with Spark) is a backdrop only: the cathedral and the far shore, outside the measuring yard. Marble also exports a collider mesh, and its API is set to be discontinued on 8 January 2027, so the game does not depend on it.
+
+Props (house, desk, tools, trees, walls) are game-ready glTF meshes, generated or modeled, then scaled to real meters. Meshy, Tripo, and Hunyuan 3D are the generators to try. Target roughly 10k–50k triangles for a browser, with tileable materials so sunlight stays live. Generated textures often have shadows baked in; those get replaced before a prop is used for measuring.
+
+The floating compass labels, latitude and longitude grid, and modern control panel stay debug-only.
+
+- [ ] Upgrade Three.js past r128 so glTF, shadows, and Spark can share one renderer
+- [ ] Metric courtyard the player can walk: packed earth, a wall, a door, a clear area for posts
+- [ ] One canon’s house at real scale, with a desk inside
+- [ ] Sun-linked sky and fog toward the lagoon; the sun remains the only shadow caster
+- [ ] Distant cathedral and shore as a backdrop that is not measured and does not receive gameplay shadows
+- [ ] A few dressed props (trees, bench, chest) in meters, after a side-by-side test of Meshy, Tripo, and Hunyuan
+- [ ] Debug overlays hidden during play
+
 ## 1. Player in the world
 
 The current camera orbits the scene. Play happens from the ground.
@@ -43,17 +61,19 @@ Date and time already drive the sun from the control panel. Everything else shou
 
 ## 3. Era and what the player is allowed to see
 
-- [ ] Ground, buildings, and tools read as the time of Copernicus
+The look is specified under World approach. These items are the player-facing rules.
+
+- [ ] Ground, buildings, and tools read as Frombork around 1510: brick, limewash, oak, tile, packed earth
 - [ ] Remove altitude, azimuth, and other computed answers from the player panel
 - [ ] Leave those values available to code, the debug camera, and tests
 - [ ] Player learns time and date from a sundial or equivalent, not from a digital clock
 
 ## 4. Building and terrain
 
-- [ ] Place a house from parts (floor, walls, roof, door)
+- [ ] Place the canon’s house from parts (floor, walls, roof, door) on the metric courtyard
 - [ ] Place additional building types with the same system
 - [ ] Snap structures to the ground and to each other
-- [ ] Raise, lower, and flatten terrain
+- [ ] Raise, lower, and flatten terrain inside the yard
 - [ ] Clear trees and obstacles along a sightline or baseline
 - [ ] Save and load buildings, terrain edits, placed tools, and drawings
 
