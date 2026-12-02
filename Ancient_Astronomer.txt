@@ -1,0 +1,30 @@
+Ancient Astronomer
+
+This game is set in a 3D interactive world set in the time of Copernicus.
+
+The object of the game is to figure out astronomical measurements using only primitive tools, and mathematics, similar to how the great ancient scientists did.  
+
+
+The game progresses by figuring out various real world values, and refining their accuracy.
+
+1) The shape of the earth
+2) The diameter of the earth
+3) the diameter of the Moon
+4) the distance from the earth to the moon.
+5) the diameter of the sun
+6) the distance from the earth to the sun
+7) the shape of planetary orbits
+8) the distance to the planets
+
+The game is played in a 3D world where the player can build a house, construct other buildings, and change the terrain.  The player can see the sun, moon, stars, planets in the sky, which all act correctly in time and space.  The sun cast shadows that can be measured, and the positions of the stars and planets can be measured with respect to each other by holding up a ruler.  The player can create a desk that allows them to draw what they see, essentially creating positional drawings that can be measured, and updated automatically over time.  There are eclipses that also can be measured.    Time can be advanced to any time of day or any date, for example when an eclipse is happening.   
+
+The player can craft tools to help in their  quest.
+
+1) sun dial  - tell time and date
+2) plumb line – create posts that point to the center of the earth
+3) ruler – measure short distances
+4) metered string – measure medium distances
+5) posts – when placed in the ground they cast shadows that can be measured
+6) protractor – measures angles
+
+The player also gets a math table that they can write equations and draw geometric shapes.  The board automatically shows the date and time when available, and displays values of measurements that have been made, changing in time.  For example “Post 1” is 1 meter tall and cast a shadow of length XX, where the value shown changes in real time based on the time of day, date, and position of the sun. 
